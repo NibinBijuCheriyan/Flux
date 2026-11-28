@@ -32,7 +32,7 @@ export function useTokens() {
                 token_id: tokenId,
                 customer_name: customerName,
                 customer_phone: customerPhone,
-                notes: notes,
+                notes: notes?.trim() || null,
                 generated_by: userId,
                 status: 'active',
             }
@@ -85,6 +85,7 @@ export function useTokens() {
                     error: null,
                     customerName: payload.n,
                     customerPhone: payload.p,
+                    notes: localToken?.notes ?? null,
                 }
             } catch (e) {
                 console.error('Smart Token Decode Failed:', e)
@@ -101,6 +102,7 @@ export function useTokens() {
                 error: null,
                 customerName: localToken.customer_name,
                 customerPhone: localToken.customer_phone,
+                notes: localToken.notes ?? null,
             }
         }
 
@@ -127,6 +129,7 @@ export function useTokens() {
                 error: null,
                 customerName: data.customer_name,
                 customerPhone: data.customer_phone,
+                notes: data.notes ?? null,
             }
         } catch (error) {
             return {

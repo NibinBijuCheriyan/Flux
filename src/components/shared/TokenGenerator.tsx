@@ -28,6 +28,7 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
         dailyNumber?: number
         customerName: string
         customerPhone: string
+        notes?: string
     } | null>(null)
     const [copied, setCopied] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
@@ -61,6 +62,7 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
                 dailyNumber: tokenData.daily_number,
                 customerName: data.customerName,
                 customerPhone: data.customerPhone,
+                notes: data.notes,
             })
             reset()
         }
@@ -128,12 +130,12 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
                         </div>
 
                         <div>
-                            <label className="label">Notes (Optional)</label>
+                            <label className="label">Description (Optional)</label>
                             <textarea
                                 {...register('notes')}
                                 className="input"
                                 rows={3}
-                                placeholder="Additional information..."
+                                placeholder="What service does the customer need? E.g. Aadhaar print, mobile recharge..."
                             />
                         </div>
 
@@ -166,10 +168,10 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
                         </div>
 
                         <div className="bg-white rounded-lg p-6 space-y-4">
-                            <div className="flex items-center justify-between">
-                                <div>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div className="min-w-0">
                                     <p className="text-sm text-gray-500 mb-1">Token ID</p>
-                                    <p className="text-2xl font-mono font-bold text-gray-900">
+                                    <p className="text-xl sm:text-2xl font-mono font-bold text-gray-900 break-all">
                                         {generatedToken.tokenId}
                                     </p>
                                     {generatedToken.dailyNumber && (
@@ -224,6 +226,16 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
                                     <p className="font-medium text-gray-900">{generatedToken.customerPhone}</p>
                                 </div>
                             </div>
+
+                            {/* Description / Notes */}
+                            <div className="pt-4 border-t">
+                                <p className="text-sm text-gray-500 mb-1">Description</p>
+                                {generatedToken.notes?.trim() ? (
+                                    <p className="text-sm font-medium text-gray-900 whitespace-pre-wrap break-words">{generatedToken.notes}</p>
+                                ) : (
+                                    <p className="text-sm text-gray-400 italic">No description provided</p>
+                                )}
+                            </div>
                         </div>
 
                         <button
@@ -264,6 +276,12 @@ export function TokenGenerator({ onUseToken }: TokenGeneratorProps) {
                                 <p className="text-xs text-gray-500 uppercase">Phone</p>
                                 <p className="font-mono">{generatedToken.customerPhone}</p>
                             </div>
+                            {generatedToken.notes && (
+                                <div>
+                                    <p className="text-xs text-gray-500 uppercase">Description</p>
+                                    <p className="text-sm break-words">{generatedToken.notes}</p>
+                                </div>
+                            )}
                         </div>
 
                         <div className="border-t pt-4">

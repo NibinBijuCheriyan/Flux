@@ -35,6 +35,7 @@ export function FormEntry({ initialToken }: FormEntryProps) {
     const { centerName } = useCenterName()
     const [_isValidating, setIsValidating] = useState(false)
     const [tokenValid, setTokenValid] = useState<boolean | null>(null)
+    const [tokenNotes, setTokenNotes] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitSuccess, setSubmitSuccess] = useState(false)
 
@@ -74,9 +75,11 @@ export function FormEntry({ initialToken }: FormEntryProps) {
         if (result.valid) {
             setTokenValid(true)
             setValue('customerName', result.customerName)
+            setTokenNotes(result.notes?.trim() || null)
         } else {
             setTokenValid(false)
             setValue('customerName', '')
+            setTokenNotes(null)
             alert(result.error || 'Invalid token')
         }
         setIsValidating(false)
@@ -114,6 +117,7 @@ export function FormEntry({ initialToken }: FormEntryProps) {
         setLastEntry(data) // Save for printing
         reset()
         setTokenValid(null)
+        setTokenNotes(null)
 
         // REMOVED auto-hide timeout to allow time for printing receipt
         // setTimeout(() => {
@@ -244,10 +248,20 @@ export function FormEntry({ initialToken }: FormEntryProps) {
                         placeholder={tokenValid === true ? '' : 'Waiting for token...'}
                     />
                     {tokenValid === true && (
-                        <p className="text-green-600 text-xs mt-2 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            Token verified
-                        </p>
+                        <>
+                            <div className="mt-3 pt-3 border-t border-blue-200/80">
+                                <p className="text-xs uppercase tracking-wide text-gray-500 font-medium mb-1">Description</p>
+                                {tokenNotes ? (
+                                    <p className="text-sm text-gray-800 whitespace-pre-wrap break-words">{tokenNotes}</p>
+                                ) : (
+                                    <p className="text-sm text-gray-400 italic">No description provided</p>
+                                )}
+                            </div>
+                            <p className="text-green-600 text-xs mt-2 flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                Token verified
+                            </p>
+                        </>
                     )}
                     {tokenValid === false && (
                         <p className="text-red-500 text-xs mt-1">Invalid token</p>
