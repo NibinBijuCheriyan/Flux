@@ -1,116 +1,66 @@
 # Flux CRM
 
-![React](https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB)
-![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
+Flux is a browser-based operations and customer management app for service centers. It brings customer tokens, service records, employee workflows, expenses, and financial reporting together in one workspace, with separate owner and employee experiences.
 
-A CRM and operations management system built for service centers. Flux handles customer token queuing, service entry tracking, expense logging, financial reporting, and employee management — all behind role-based access control backed by Supabase Row Level Security.
+![React](https://img.shields.io/badge/React-18-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?logo=supabase&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
----
+## Features
 
-## What It Does
+### Owner and manager tools
 
-Flux is a single-page web application that replaces paper-based workflows in a service center with a structured digital system.
+- At-a-glance dashboard for tokens, service entries, employees, and monthly activity
+- Employee onboarding, approval, and removal
+- Searchable service-entry records with spreadsheet export
+- Token creation and history
+- Service directory for center links and reference information
+- Expense tracking and profit-and-loss reporting
+- Optional Google Drive backups of service-entry spreadsheets
+- Center name settings
+- Browser-based document formatting and lamination tools
 
-**For owners/managers**, it provides:
-- A dashboard showing active tokens, total entries, employee counts, and monthly submissions at a glance
-- Employee management — add employees by email, approve pending sign-ups, deactivate accounts
-- Full access to all service entries across all employees and dates, with CSV export
-- A financial P&L analytics view with daily revenue charts, monthly trend tables, revenue breakdowns by service type and employee, and categorized expense tracking
-- Service directory management (store URLs, credentials, descriptions for third-party services the center uses)
-- Center settings (name configuration that propagates to printed receipts)
+### Employee tools
 
-**For employees**, it provides:
-- Token generation and form submission for recording customer services
-- A view of their own entries for the current day (historical data is manager-only by design)
-- Expense logging against predefined categories
-- Read-only access to the center's service directory
+- Create customer tokens and record completed services
+- View center token history and their own entries for today
+- Record center expenses
+- Read the service directory
 
-**For document processing** (manager-only), it includes a suite of client-side lamination and ID formatting tools:
-- Misc ID Lamination — horizontal, vertical, and split modes
-- Kathir ID Resizer — resize and layout for standard print
-- UHID Card Resizer — 2×5 grid layout on A4
-- RC Book Lamination — front/back zones with cropping
-- E-Aadhaar Lamination — PDF extraction and crop
-- Driving Licence Tool — 2-page PDF processing with auto-crop
+### Document tools
 
-All document tools run entirely in the browser. No files are uploaded to any server.
+Available to owners and managers. PDF and image processing happens in the browser; selected documents are not uploaded by these tools.
 
----
+- Miscellaneous ID lamination
+- Kathir ID resizing
+- UHID card layout
+- RC book lamination
+- E-Aadhaar lamination
+- Driving licence formatting
 
-## Token System
+## Technology
 
-Tokens use the format `FLX-[Base64]`, where the Base64 payload encodes the customer's name, phone number, and a random suffix. This means:
-
-1. **Instant validation** — tokens can be decoded on the client without a database lookup
-2. **Auto-fill** — when an employee enters a token ID into the form, customer details populate automatically
-3. **State tracking** — tokens move through `active → used` or `active → cancelled` states, enforced server-side
-4. **Daily numbering** — each token gets a sequential daily number for printable queue slips
-
----
-
-## Tech Stack
-
-| Layer | Technology |
+| Area | Stack |
 |---|---|
-| Frontend | React 18, TypeScript, Vite |
+| Application | React 18, TypeScript, Vite 5 |
 | Styling | Tailwind CSS 3 |
-| Forms & Validation | React Hook Form + Zod |
-| Data Tables | @tanstack/react-table |
-| Icons | Lucide React |
-| Backend & Auth | Supabase (PostgreSQL, Auth, Realtime) |
-| PDF/Image Processing | jspdf, pdfjs-dist, react-image-crop |
-| Data Export | xlsx |
-| Deployment | Vercel |
+| Forms | React Hook Form, Zod |
+| Backend | Supabase Auth, PostgreSQL, Realtime |
+| PDF and image tools | pdfjs-dist, jsPDF, react-image-crop |
+| Tables and exports | TanStack Table, SheetJS (xlsx) |
+| Hosting configuration | Vercel SPA rewrite (`vercel.json`) |
 
----
+## Getting started
 
-## Architecture
+### Requirements
 
-```
-src/
-├── components/
-│   ├── auth/           # Login screen
-│   ├── employee/       # Employee dashboard, today's data view, service directory
-│   ├── manager/        # Manager dashboard, employee mgmt, all-data view,
-│   │                   # services, expenses, financial analytics
-│   └── shared/         # Token generator, token history, form entry,
-│                       # expense tracker, layout, loading spinner
-├── context/            # TokensContext (real-time token state via Supabase Realtime)
-├── hooks/              # useAuth, useTokens, useFormEntries, useExpenses,
-│                       # useUsers, useServices, useCenterName
-├── lib/                # Supabase client, TypeScript types, UI string constants
-└── tools/              # Lamination & ID processing tools (fully client-side)
-    ├── components/     # Shared tool UI (crop modal)
-    ├── modules/        # Individual tool implementations
-    └── utils/          # Auto-crop, PDF-to-image, print layout, password PDF
-```
+- Node.js 18 or later
+- npm 9 or later
+- A Supabase project
 
-### Security Model
-
-All data access is enforced at the database level through PostgreSQL Row Level Security (RLS). The frontend never bypasses these rules — Supabase's `anon` key can only access what the policies allow for the authenticated user.
-
-Key policies:
-- **Managers** see all users, tokens, and entries across the center
-- **Employees** see all center tokens but only their own entries from the current day
-- **Write access** is scoped — employees can only insert their own entries, managers can modify any record
-- **Multi-center isolation** — the `center_id` column + RLS ensures centers cannot see each other's data
-
----
-
-## Prerequisites
-
-- **Node.js** 18 or later
-- **npm** 9 or later
-- A **Supabase** project (free tier works)
-
----
-
-## Setup
-
-### 1. Clone and install
+### 1. Install dependencies
 
 ```bash
 git clone <repository-url>
@@ -118,82 +68,85 @@ cd Flux
 npm install
 ```
 
-### 2. Configure environment
+### 2. Configure Supabase
 
-Copy the example env file and fill in your Supabase project credentials:
-
-```bash
-cp .env.example .env
-```
+Copy `.env.example` to `.env.local` and provide the project URL and public anon key from **Supabase Dashboard → Project Settings → API**:
 
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-Both values are in your Supabase dashboard under **Settings → API**.
+These Vite variables are included in the browser bundle. Use only the Supabase project's public anon key here; never put a service-role key or other server secret in a `VITE_` variable.
 
-### 3. Set up the database
+To enable the optional Google Drive backup feature, configure a Google OAuth web client and add its client ID:
 
-Run the migration files in order in the **Supabase SQL Editor**. They are located in `supabase/migrations/` and numbered `001` through `016`. Each file is idempotent and includes comments explaining what it does.
-
-The migrations create:
-- `users`, `tokens`, `form_entries`, `services`, `expenses` tables
-- RLS policies for role-based data access
-- A trigger that auto-links `auth.users` to `public.users` on sign-up
-- A `roles` reference table and `center_id` multi-tenancy column
-- Realtime subscriptions on tokens
-
-### 4. Create the first owner account
-
-1. Sign up through the app's login screen (email + password)
-2. In the Supabase SQL Editor, promote that user to owner:
-
-```sql
-INSERT INTO users (id, email, role, center_id, is_active)
-VALUES (
-  '<auth-user-uuid>',
-  'your@email.com',
-  'owner',
-  '<your-center-uuid>',
-  true
-);
+```env
+VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
 ```
 
-After this, the owner can add employees directly from the Manager Dashboard.
+Without this value, the main app works, but Google Drive connection is unavailable.
 
-### 5. Run the dev server
+### 3. Initialize the database
+
+Run each SQL file in `supabase/migrations/` in numeric order using the Supabase SQL Editor. Apply both migration files beginning with `013`, then continue through `019`. The migrations establish the tables, authentication trigger, centers, role and center access policies, token behavior, services, expenses, and Realtime configuration expected by the app.
+
+Keep the database migrations in sync with the code. Row Level Security (RLS) policies are a required part of the application's access controls.
+
+### 4. Create an owner account and onboard employees
+
+Register from the app and select **Owner**. Migration `018_auto_create_center_for_owner.sql` creates a center and owner profile during registration. Supabase Auth may require email verification before the account can sign in.
+
+Employees can register with the **Employee** role. Their profile starts without a center assignment; an owner can approve them from **Employee Management**. Owners can also add an employee email from that screen, after which the employee signs up with the same email.
+
+### 5. Start the development server
 
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:5173`.
+Vite prints the local URL, normally `http://localhost:5173`.
 
----
-
-## Deployment
-
-The project includes a `vercel.json` with SPA rewrites configured. To deploy:
-
-```bash
-npm run build
-```
-
-Then deploy the `dist/` directory to Vercel, Netlify, or any static host. Set the two `VITE_SUPABASE_*` environment variables in your hosting provider's dashboard.
-
----
-
-## Scripts
+## Available scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start local dev server (Vite HMR) |
-| `npm run build` | Type-check and build for production |
-| `npm run preview` | Preview the production build locally |
-| `npm run lint` | Run ESLint on all TS/TSX files |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Type-check with TypeScript and create a production build in `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Run ESLint on the project TypeScript files |
 
----
+## Production deployment
+
+Build the application with `npm run build`, then deploy the generated `dist/` directory to Vercel or another static host. Configure the required `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` environment variables in the hosting provider. Configure `VITE_GOOGLE_CLIENT_ID` as well if Google Drive backups are needed. The included `vercel.json` routes app paths to `index.html` for client-side navigation.
+
+For Google Drive backups, scheduled uploads run in the browser and require the app tab to remain open. Owners can also trigger a backup manually.
+
+## Project layout
+
+```text
+src/
+├── components/
+│   ├── auth/          # Sign-in and registration
+│   ├── employee/      # Employee dashboard and views
+│   ├── manager/       # Owner/manager tools and reporting
+│   └── shared/        # Shared forms, token UI, layout, and expenses
+├── context/           # Shared token state and Realtime subscription
+├── hooks/             # Auth, data access, center settings, and backup hooks
+├── lib/               # Supabase client, types, and UI text
+└── tools/             # Client-side PDF and image tools
+    ├── components/    # Shared tool components
+    ├── modules/       # Individual document tools
+    └── utils/         # PDF, cropping, and print helpers
+supabase/
+└── migrations/        # Ordered database schema and policy changes
+```
+
+## Access control and data handling
+
+Supabase Auth handles user sessions. PostgreSQL Row Level Security policies scope database access by role and center; employees have limited access to service records, while owners and managers have center-wide management views. Configure and review these policies when applying the migrations, and do not expose a Supabase service-role key in the frontend.
+
+Document processing takes place locally in the browser. Google Drive backups are a separate optional feature: they upload service-entry spreadsheets to the connected user's Drive and do not include tokens or stored service credentials.
 
 ## License
 
