@@ -87,6 +87,8 @@ VITE_GOOGLE_CLIENT_ID=your-google-oauth-client-id
 
 Without this value, the main app works, but Google Drive connection is unavailable.
 
+For **Forgot password** to use an email OTP, open **Supabase Dashboard → Authentication → Email Templates → Reset Password** and include `{{ .Token }}` in the email body so the user receives a code. The app verifies that code as a recovery OTP, then lets the user choose a new password. If you keep a link-only reset template, the in-app OTP flow cannot be completed.
+
 ### 3. Initialize the database
 
 Run each SQL file in `supabase/migrations/` in numeric order using the Supabase SQL Editor. Apply both migration files beginning with `013`, then continue through `019`. The migrations establish the tables, authentication trigger, centers, role and center access policies, token behavior, services, expenses, and Realtime configuration expected by the app.

@@ -6,6 +6,7 @@ export function useAuth() {
     const [user, setUser] = useState<AuthUser | null>(null)
     const [session, setSession] = useState<any>(null)
     const [loading, setLoading] = useState(true)
+    const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
     useEffect(() => {
         // Restore session on mount
@@ -21,8 +22,13 @@ export function useAuth() {
         // Keep session state in sync with Supabase auth events
         const {
             data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
             setSession(session)
+            if (event === 'PASSWORD_RECOVERY') {
+                setIsPasswordRecovery(true)
+            } else if (event === 'SIGNED_OUT') {
+                setIsPasswordRecovery(false)
+            }
             if (session?.user) {
                 fetchUserProfile(session.user.id)
             } else {
@@ -77,10 +83,33 @@ export function useAuth() {
         return { data, error }
     }
 
+    const requestPasswordReset = async (email: string) => {
+        return supabase.auth.resetPasswordForEmail(email)
+    }
+
+    const verifyPasswordResetOtp = async (email: string, token: string) => {
+        return supabase.auth.verifyOtp({ email, token, type: 'recovery' })
+    }
+
+    const updatePassword = async (password: string) => {
+        return supabase.auth.updateUser({ password })
+    }
+
     const signOut = async () => {
         await supabase.auth.signOut()
         setUser(null)
     }
 
-    return { user, session, loading, signIn, signUp, signOut }
+    return {
+        user,
+        session,
+        loading,
+        isPasswordRecovery,
+        signIn,
+        signUp,
+        signOut,
+        requestPasswordReset,
+        verifyPasswordResetOtp,
+        updatePassword,
+    }
 }
