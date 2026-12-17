@@ -65,7 +65,7 @@ function ProfileNotFoundFallback({ signOut }: { signOut: () => Promise<void> }) 
 }
 
 function App() {
-    const { user, session, loading, signOut } = useAuth()
+    const { user, session, loading, isPasswordRecovery, signOut } = useAuth()
     const [activePage, setActivePage] = useState('dashboard')
 
     if (loading) {
@@ -74,6 +74,12 @@ function App() {
                 <LoadingSpinner />
             </div>
         )
+    }
+
+    // Keep the reset UI mounted after recovery OTP verification, which signs the
+    // user in temporarily so Supabase can authorize the password update.
+    if (isPasswordRecovery) {
+        return <Login passwordRecovery />
     }
 
     // Session exists but no public.users row — profile was never created.
