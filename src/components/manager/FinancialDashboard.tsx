@@ -66,10 +66,13 @@ export function FinancialDashboard() {
     const totalOnlinePayments    = pEntries
         .filter(e => e.payment_method === 'Card' || e.payment_method === 'UPI/Online')
         .reduce((s, e) => s + Number(e.service_charge || 0) + Number(e.bank_charge || 0), 0)
+    const onlinePaymentCount     = pEntries
+        .filter(e => e.payment_method === 'Card' || e.payment_method === 'UPI/Online').length
         
     const totalCashTransactions  = pEntries
         .filter(e => e.payment_method === 'Cash')
         .reduce((s, e) => s + Number(e.service_charge || 0) + Number(e.bank_charge || 0), 0)
+    const cashTransactionCount   = pEntries.filter(e => e.payment_method === 'Cash').length
         
     const totalExpenses          = pExpenses.reduce((s, e) => s + Number(e.amount), 0)
 
@@ -219,7 +222,7 @@ export function FinancialDashboard() {
                     </div>
                     <div className="text-2xl font-extrabold text-gray-900">{fmt(totalOnlinePayments)}</div>
                     <div className="stat-label">Total Online Payments</div>
-                    <div className="stat-change text-violet-600">UPI & Cards</div>
+                    <div className="stat-change text-violet-600">UPI & Cards · {onlinePaymentCount} transactions</div>
                 </div>
 
                 {/* Total Cash Transactions */}
@@ -232,7 +235,7 @@ export function FinancialDashboard() {
                     </div>
                     <div className="text-2xl font-extrabold text-gray-900">{fmt(totalCashTransactions)}</div>
                     <div className="stat-label">Total Cash Transactions</div>
-                    <div className="stat-change text-amber-600">Physical currency</div>
+                    <div className="stat-change text-amber-600">{cashTransactionCount} transactions</div>
                 </div>
 
                 {/* Total Expenses */}
