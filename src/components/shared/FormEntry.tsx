@@ -76,9 +76,13 @@ export function FormEntry({ initialToken }: FormEntryProps) {
             setTokenValid(true)
             setValue('customerName', result.customerName)
             setTokenNotes(result.notes?.trim() || null)
+            // A token description is a useful default for the service, but the
+            // employee can still edit this field before submitting the entry.
+            setValue('serviceType', result.notes?.trim() || '')
         } else {
             setTokenValid(false)
             setValue('customerName', '')
+            setValue('serviceType', '')
             setTokenNotes(null)
             alert(result.error || 'Invalid token')
         }
